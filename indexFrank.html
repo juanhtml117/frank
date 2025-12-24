@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrusel de Tarjetas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #48bb78 100%);
+            padding: 20px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 0.3s ease-in-out;
+            flex: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card-content {
+            width: 100%;
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .card p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .arrow {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .arrow:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .arrow:active {
+            transform: scale(0.95);
+        }
+
+        .indicators {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: white;
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .carousel-container {
+                gap: 15px;
+            }
+
+            .card {
+                padding: 30px 20px;
+                min-height: 250px;
+            }
+
+            .card h2 {
+                font-size: 20px;
+            }
+
+            .card p {
+                font-size: 14px;
+            }
+
+            .arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .carousel-container {
+                gap: 10px;
+            }
+
+            .card {
+                padding: 25px 15px;
+            }
+
+            .arrow {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="carousel-container">
+        <button class="arrow" id="prevBtn">←</button>
+        
+        <div class="card" id="card">
+            <div class="card-content" id="cardContent">
+                <h2>Tarjeta 1</h2>
+                <p>Este es el mensaje de la primera tarjeta. Puedes personalizar este contenido como desees.</p>
+            </div>
+        </div>
+        
+        <button class="arrow" id="nextBtn">→</button>
+        
+        <div class="indicators" id="indicators"></div>
+    </div>
+
+    <script>
+        const cards = [
+            {
+                title: "Tarjeta 1",
+                message: "Este es el mensaje de la primera tarjeta. Puedes personalizar este contenido como desees."
+            },
+            {
+                title: "Tarjeta 2",
+                message: "Bienvenido a la segunda tarjeta. Aquí puedes agregar información diferente."
+            },
+            {
+                title: "Tarjeta 3",
+                message: "Esta es la tercera tarjeta del carrusel. Navega con las flechas para ver más."
+            },
+            {
+                title: "Tarjeta 4",
+                message: "Cuarta tarjeta con tu mensaje personalizado. El diseño se adapta a todos los dispositivos."
+            },
+            {
+                title: "Tarjeta 5",
+                message: "Última tarjeta del carrusel. Puedes agregar tantas tarjetas como necesites."
+            }
+        ];
+
+        let currentIndex = 0;
+        const cardContent = document.getElementById('cardContent');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indicatorsContainer = document.getElementById('indicators');
+
+        function createIndicators() {
+            cards.forEach((_, index) => {
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator';
+                if (index === 0) indicator.classList.add('active');
+                indicatorsContainer.appendChild(indicator);
+            });
+        }
+
+        function updateCard() {
+            const card = cards[currentIndex];
+            cardContent.innerHTML = `
+                <h2>${card.title}</h2>
+                <p>${card.message}</p>
+            `;
+            
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach((ind, index) => {
+                ind.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        });
+
+        createIndicators();
+    </script>
+</body>
+</html>
